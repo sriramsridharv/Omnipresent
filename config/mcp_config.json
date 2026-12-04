@@ -1,0 +1,42 @@
+{
+  "mcpServers": {
+    "jira-mcp": {
+      "command": "python",
+      "args": [
+        "src/mcp_servers/jira_mcp_server.py"
+      ],
+      "env": {
+        "JIRA_BASE_URL": "${JIRA_BASE_URL}",
+        "JIRA_PAT_TOKEN": "${JIRA_PAT_TOKEN}",
+        "JIRA_PROJECT_KEY": "${JIRA_PROJECT_KEY}"
+      }
+    },
+    "salesforce-mcp": {
+      "command": "python",
+      "args": [
+        "src/mcp_servers/salesforce_mcp_server.py"
+      ],
+      "env": {
+        "SF_INSTANCE_URL": "${SF_INSTANCE_URL}",
+        "SF_ACCESS_TOKEN": "${SF_ACCESS_TOKEN}",
+        "SF_USERNAME": "${SF_USERNAME}"
+      }
+    },
+    "document-mcp": {
+      "command": "python",
+      "args": [
+        "src/mcp_servers/document_mcp_server.py"
+      ],
+      "env": {}
+    },
+    "web-automation-mcp": {
+      "command": "python",
+      "args": [
+        "src/mcp_servers/web_automation_mcp_server.py"
+      ],
+      "env": {
+        "PLAYWRIGHT_HEADLESS": "true"
+      }
+    }
+  }
+}

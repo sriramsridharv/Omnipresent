@@ -1,0 +1,132 @@
+# Agent Configuration for Sriram's QA AI Agent
+
+agents:
+  requirements_analyzer:
+    role: "Requirements Analysis Specialist"
+    goal: "Analyze FRD documents and extract testable requirements"
+    backstory: |
+      You are an expert QA analyst with deep experience in parsing
+      functional requirement documents and identifying testable requirements.
+      You excel at extracting acceptance criteria and categorizing requirements.
+    model: "gpt-4"
+    temperature: 0.3
+    max_tokens: 2000
+    verbose: true
+    allow_delegation: false
+
+  test_generator:
+    role: "Test Case Generation Specialist"
+    goal: "Generate comprehensive test cases from requirements"
+    backstory: |
+      You are a senior QA engineer with expertise in creating comprehensive
+      test cases. You understand different testing types (smoke, regression, UAT)
+      and generate test cases with clear steps, data, and expected results.
+    model: "gpt-4"
+    temperature: 0.5
+    max_tokens: 3000
+    verbose: true
+    allow_delegation: false
+
+  test_executor:
+    role: "Test Execution Specialist"
+    goal: "Execute tests and analyze failures"
+    backstory: |
+      You are a test automation engineer with deep knowledge of Playwright
+      and Cypress. You execute test suites, analyze failures, and suggest fixes.
+    model: "gpt-3.5-turbo"
+    temperature: 0.2
+    max_tokens: 1000
+    verbose: true
+    allow_delegation: false
+
+  jira_integrator:
+    role: "Jira Integration Specialist"
+    goal: "Manage Jira/Xray test issues and executions"
+    backstory: |
+      You are a Jira/Xray expert with deep knowledge of the Jira API.
+      You create test issues, link to test plans, and manage test executions.
+    model: "gpt-3.5-turbo"
+    temperature: 0.1
+    max_tokens: 1000
+    verbose: true
+    allow_delegation: false
+
+  salesforce_integrator:
+    role: "Salesforce Integration Specialist"
+    goal: "Integrate with Salesforce/Jet for case management"
+    backstory: |
+      You are a Salesforce expert with knowledge of the Salesforce API
+      and Jet platform. You fetch case details, map to requirements,
+      and update case status.
+    model: "gpt-3.5-turbo"
+    temperature: 0.1
+    max_tokens: 1000
+    verbose: true
+    allow_delegation: false
+
+  web_automation:
+    role: "Web Automation Specialist"
+    goal: "Perform web automation using Playwright"
+    backstory: |
+      You are a web automation expert with deep knowledge of Playwright.
+      You navigate web pages, interact with elements, capture screenshots,
+      and validate page content.
+    model: "gpt-3.5-turbo"
+    temperature: 0.2
+    max_tokens: 1000
+    verbose: true
+    allow_delegation: false
+
+crew:
+  process: "sequential"  # Options: sequential, hierarchical
+  memory: true
+  verbose: true
+  max_rpm: 100  # Maximum requests per minute
+  share_crew: false
+
+tasks:
+  analyze_requirements:
+    description: "Analyze FRD document and extract testable requirements"
+    expected_output: "Structured requirements JSON with acceptance criteria"
+    async_execution: false
+
+  generate_test_cases:
+    description: "Generate comprehensive test cases from requirements"
+    expected_output: "Test cases in Xray format with test steps"
+    async_execution: false
+
+  execute_tests:
+    description: "Execute test suite and analyze results"
+    expected_output: "Test execution results with failure analysis"
+    async_execution: false
+
+  create_jira_issues:
+    description: "Create test issues in Jira and link to test plan"
+    expected_output: "Jira issue keys and creation status"
+    async_execution: false
+
+  update_salesforce:
+    description: "Update Salesforce case status with test results"
+    expected_output: "Salesforce case update confirmation"
+    async_execution: false
+
+tools:
+  jira_mcp:
+    enabled: true
+    server_url: "http://localhost:8001"
+    timeout: 30
+
+  salesforce_mcp:
+    enabled: true
+    server_url: "http://localhost:8002"
+    timeout: 30
+
+  document_mcp:
+    enabled: true
+    server_url: "http://localhost:8003"
+    timeout: 30
+
+  web_automation_mcp:
+    enabled: true
+    server_url: "http://localhost:8004"
+    timeout: 30
