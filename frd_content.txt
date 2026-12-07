@@ -1,0 +1,147 @@
+Feature Readiness Document: Agent Smith Offer Page UX (Multicolor Offer Cards)
+1st Revision
+Document Includes Design, Content, feature, and Test Guidelines.
+
+Objective
+Help customers compare configurations without scanning duplicate cards, and choose the color-specific offer they intend to purchase.
+
+About the Feature(s) to be Tested
+There is 1 feature under test: Multicolor Offer Cards, which combines offers that differ only by color into a single offer card with selectable color choices.
+Multicolor Offer Cards
+What it looks like / where it lives:
+On the Offer Page, in the "Select a configuration" area, each offer card normally represents one offer. Today, when a product has several offers with identical specifications that differ only by color, customers see nearly identical cards repeated in the carousel. With this feature, those offers appear as one "Multicolor" card that shows a set of color choices. Each color choice represents exactly one offer.
+When offers are combined:
+Offers are combined into one Multicolor card only when they are available, have the same Processor, OS, Memory, Storage, Display, and Graphic Card, and each has a different, usable color name. Offers that differ in any of those six specifications are not combined and remain separate cards.
+Out-of-scope reminders (do not file defects):
+Prices, financing, Compare, Add to Cart, saved items, rewards, shipping, configuration details, technical-spec details, and the media gallery are existing experiences. Test only that they reflect the selected color's offer, not their own design or behavior.
+The list price definition and the existing offer relevance, sequencing, and availability rules are unchanged by this feature.
+The look and responsive layout follow the DDS-compliant Figma reference.
+Performance, rendering speed, and regression thresholds are not part of this test.
+
+Figure  Offer Page with a Multicolor card selected, showing the color choices and the information area below "Select a configuration"
+
+Figure  Multicolor card after a different color is selected, showing updated offer information.
+
+Figure  Multicolor and standard cards displayed together in the carousel.
+Test environment setup
+Use the G4 environment for the target language-country. For example:
+https://test-g4.dell.com/en-us/
+For another enabled market, replace en-us with the target LWP. Begin with en-us, then spot-check at least one additional enabled Consumer LWP.
+Testing
+Acceptance Criteria
+Please review the acceptance criteria below for the expected behavior.
+Table  Multicolor Offer Cards
+
+The scenarios below restate CONFIGURE-88 in plain language. Numbering matches the Jira spec, so defects can reference "Scenario N". Where wording differs, the Jira spec is authoritative.
+
+Key terms: A Multicolor card is one offer card that shows several color choices. Each color choice is exactly one offer (one Offer ID). The six specifications that must match for offers to be combined are Processor, OS, Memory, Storage, Display, and Graphic Card.
+
+A. Which offers are combined
+1. Given two or more available offers have identical specifications and each has a different color name,
+    When the carousel loads,
+    Then they appear as one Multicolor card with one color choice per offer.
+
+2. Given offers differ in any of the six specifications,
+    When the carousel loads,
+    Then they are shown as separate cards, not combined.
+
+13. Given an offer is unavailable,
+    When the carousel loads,
+    Then it is not shown and is never part of a Multicolor card.
+
+14. Given an offer has no usable color name,
+    When the carousel loads,
+    Then it is shown as a normal standard card and is not part of a Multicolor card.
+
+15. Given several offers with identical specifications share the same color name (upper/lower case ignored),
+    When the carousel loads,
+    Then only the most relevant offer for that color is kept, the others are removed, and the Multicolor card is built from the remaining distinct colors.
+(The Splunk logging and alerting that also happens is not testable in UAT.)
+
+B. How the cards and colors look
+6. Given a Multicolor card has several color choices,
+    When it is displayed,
+    Then the colors are listed alphabetically by color name, ignoring upper/lower case.
+
+12. Given Multicolor and standard cards appear together,
+    When the cards are ordered and paged,
+    Then the existing ordering applies and each Multicolor card counts as one card.
+
+20. Given at least one Multicolor card is shown,
+    When the "Select a configuration" area loads,
+    Then one information message appears directly below the "Select a configuration" label and reads: "Information. Selecting different options may change other specifications, pricing, savings, and delivery date."
+
+C. What is selected when the page loads
+17. Given the page address (URL) contains an available Offer ID that belongs to a Multicolor card,
+    When the page loads,
+    Then that offer's color and its Multicolor card are selected, instead of the lowest-price default.
+
+18. Given the URL contains no Offer ID,
+    When the page loads,
+    Then the card with the lowest list price is selected. If cards tie, the existing offer relevance order decides.
+
+3. Given the URL contains no Offer ID, a Multicolor card has the lowest list price, and its colors have different prices,
+    When the page loads,
+    Then that card is selected with its lowest-priced color.
+
+4. Given the URL contains no Offer ID and two or more cards tie for the lowest list price,
+    When the page loads,
+    Then the existing offer relevance order decides which card is selected.
+
+5. Given two or more colors on the selected Multicolor card tie for its lowest list price,
+    When its default color is chosen,
+    Then the existing offer relevance order decides which color is selected.
+
+D. What happens when a customer picks a color
+7. Given a customer is viewing a Multicolor card,
+    When they pick a different color and it succeeds,
+    Then that color's offer and its Multicolor card become selected.
+
+8. Given a customer picks a different color and it succeeds,
+    When the page updates,
+    Then everything specific to the offer reflects the new color: pricing, discounts, financing, promotions, availability, technical specifications, shipping, rewards, product links, configuration details, and the media gallery color where applicable.
+
+9. Given a customer has picked a color,
+    When they use Compare, Add to Cart, saved items, technical-spec details, configuration details, or any other offer-specific action,
+    Then the action uses the offer for the selected color.
+
+10. Given a customer picks a different color,
+    When the change fails,
+    Then the previous color, offer, card, and information stay selected and usable, with no partial new-offer information shown.
+
+11. Given a color is already selected,
+    When the customer clicks that same color again,
+    Then nothing is reloaded or re-requested.
+
+E. Accessibility and measurement
+16. Given a keyboard or assistive-technology customer uses a Multicolor card,
+    When they move through and pick colors,
+    Then every color choice has an accessible color name and selected state, works with the keyboard with a visible focus indicator, and shows selection without relying on color alone.
+
+19. Given a customer interacts with a Multicolor card,
+    When engagement is measured,
+Then the percentage of interactions that result in a color change can be tracked.
+(Analytics are verified by the POD, not in UAT.)
+
+Out of scope for this UAT pass (do not test / do not file defects):
+Premier (B2B) experience — the spec covers Consumer and Premier, but this UAT pass covers Consumer only.
+Scenario 15 Splunk logging and alerting — operational verification is owned by Configure POD operations; testers can only verify the customer-visible outcome (duplicate colors removed, group formed from the remaining distinct colors).
+Scenario 19 engagement measurement — analytics tracking is verified by the POD; it has no customer-visible behavior to test in UAT.
+Pricing, financing, Compare, Add to Cart, saved items, rewards, shipping, configuration details, technical-spec details, and media gallery design/behavior — existing experiences treated as black boxes; test only that they reflect the selected color's offer.
+Performance measurement, rendering baselines, and regression thresholds — explicitly excluded by the spec.
+Test Data
+Placeholder.
+
+
+How to Log Defects
+Clone this Defect to report a problem: UPD-3237.
+Step 1: Select “Clone” from the “More” menu.
+
+Step 2: Update the defect headline, by removing the “CLONE – “ prefix, and replacing the (defect template) text with the appropriate summary.
+
+Step 3: When the cloning operation is done, click on the “Edit” button to update the newly created defect.
+
+Step 4: Update the “Repro Steps” text per the instructions in the editor. Describe the steps you took that led to the defect, describe what you expected to see, followed by what you observed. Please include screen captures to highlight the defect, if possible.
+
+Step 5: Update the “Description” text per the instructions in the editor and submit the defect by clicking on the “Update” button.
+

@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FRD Test Case Generator</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🧪 FRD Test Case Generator</h1>
+            <p class="subtitle">Generate comprehensive test cases from Functional Requirement Documents</p>
+        </header>
+
+        <div class="card">
+            <h2>Upload FRD Document</h2>
+            
+            <div class="upload-section">
+                <div class="upload-area" id="uploadArea">
+                    <input type="file" id="fileInput" accept=".txt,.docx,.doc" hidden>
+                    <div class="upload-icon">📁</div>
+                    <p>Drag and drop your FRD file here</p>
+                    <p class="or-text">or</p>
+                    <button class="btn btn-secondary" onclick="document.getElementById('fileInput').click()">
+                        Browse Files
+                    </button>
+                    <p class="file-info">Supported formats: .txt, .docx, .doc</p>
+                </div>
+                <div id="fileInfo" class="file-info-display hidden">
+                    <span id="fileName"></span>
+                    <button class="btn btn-small btn-danger" onclick="clearFile()">✕</button>
+                </div>
+            </div>
+
+            <div class="divider">
+                <span>OR</span>
+            </div>
+
+            <div class="paste-section">
+                <h2>Paste FRD Content</h2>
+                <textarea 
+                    id="frdText" 
+                    placeholder="Paste your FRD content here..."
+                    rows="10"
+                ></textarea>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>Configuration</h2>
+            <div class="form-group">
+                <label for="environmentId">Environment (JET ID):</label>
+                <input 
+                    type="text" 
+                    id="environmentId" 
+                    value="UAT-001"
+                    placeholder="e.g., UAT-001"
+                >
+            </div>
+            <div class="form-group">
+                <label for="repoPath">Test Repository Path:</label>
+                <input 
+                    type="text" 
+                    id="repoPath" 
+                    value="/tests/uat"
+                    placeholder="e.g., /tests/uat/offer_page"
+                >
+            </div>
+        </div>
+
+        <div class="card">
+            <button class="btn btn-primary btn-large" id="generateBtn" onclick="generateTestCases()">
+                🚀 Generate Test Cases
+            </button>
+            <div id="loading" class="loading hidden">
+                <div class="spinner"></div>
+                <p>Generating test cases... This may take a moment.</p>
+            </div>
+            <div id="result" class="result hidden">
+                <div class="success">
+                    <span class="success-icon">✅</span>
+                    <span class="success-message">Test cases generated successfully!</span>
+                </div>
+                <button class="btn btn-success" id="downloadBtn" onclick="downloadTestCases()">
+                    📥 Download CSV
+                </button>
+            </div>
+            <div id="error" class="error hidden">
+                <span class="error-icon">❌</span>
+                <span class="error-message" id="errorMessage"></span>
+            </div>
+        </div>
+
+        <div class="card info-card">
+            <h2>ℹ️ How It Works</h2>
+            <ol>
+                <li>Upload your FRD document or paste the content</li>
+                <li>Configure environment and repository path</li>
+                <li>Click "Generate Test Cases"</li>
+                <li>Download the generated CSV file</li>
+                <li>Import to your Unified Test Case Generator</li>
+                <li>Create test issues in Jira</li>
+            </ol>
+        </div>
+
+        <div class="card info-card">
+            <h2>📋 CSV Format</h2>
+            <p>The generated CSV follows this format:</p>
+            <code>Test Case ID, Summary, Action, Data, Expected Result, CRQ (Region), Environment (JET ID), Test Repository Path</code>
+        </div>
+
+        <footer>
+            <p>FRD Test Case Generator | Team: Sriram Sridhar</p>
+            <p>For support, contact Sriram Sridhar</p>
+        </footer>
+    </div>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>

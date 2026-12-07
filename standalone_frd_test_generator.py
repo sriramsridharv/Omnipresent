@@ -9,12 +9,16 @@ import os
 import sys
 from openai import OpenAI
 from loguru import logger
+from dotenv import load_dotenv
+
+# Load environment variables from .env file
+load_dotenv()
 
 
 class StandaloneFRDTestGenerator:
     """Standalone test case generator using OpenAI API"""
 
-    def __init__(self, api_key: str = None, model: str = "gpt-4"):
+    def __init__(self, api_key: str = None, model: str = "gpt-4o"):
         """
         Initialize the generator
 
@@ -321,7 +325,7 @@ def main():
     parser.add_argument(
         "--model",
         type=str,
-        default="gpt-4",
+        default="gpt-4o",
         help="OpenAI model to use",
     )
 
