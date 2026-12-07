@@ -8,6 +8,7 @@ from .test_execution_agent import TestExecutionAgent
 from .jira_agent import JiraAgent
 from .salesforce_agent import SalesforceAgent
 from .web_automation_agent import WebAutomationAgent
+from .frd_test_case_agent import FRDTestCaseAgent
 
 __all__ = [
     "RequirementsAnalysisAgent",
@@ -16,4 +17,5 @@ __all__ = [
     "JiraAgent",
     "SalesforceAgent",
     "WebAutomationAgent",
+    "FRDTestCaseAgent",
 ]

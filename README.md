@@ -12,6 +12,7 @@ A custom multi-agent AI coding system for QA automation, test case generation, a
 
 - **Requirements Analysis** - Parse FRD documents and extract testable requirements
 - **Test Case Generation** - Generate comprehensive test cases from requirements
+- **FRD Test Case Generator** - Specialized agent for generating production-ready test cases from FRD documents in strict CSV format
 - **Test Execution** - Run Playwright/Cypress tests with AI-powered failure analysis
 - **Jira Integration** - Create and manage test issues in Jira/Xray
 - **Salesforce Integration** - Fetch case details and update status
@@ -28,6 +29,7 @@ A custom multi-agent AI coding system for QA automation, test case generation, a
 - Node.js 18+ (for Playwright/Cypress)
 - Jira access with PAT token
 - Salesforce access (optional)
+- OpenAI API key (for FRD test case generation)
 
 ### Installation
 
@@ -46,7 +48,7 @@ pip install -r requirements.txt
 cp .env.example .env
 
 # Edit .env with your credentials
-# Add your Jira PAT token, Salesforce credentials, etc.
+# Add your Jira PAT token, Salesforce credentials, OpenAI API key, etc.
 ```
 
 ### Configuration
@@ -69,52 +71,117 @@ SF_ACCESS_TOKEN=your_oauth_token
 SF_USERNAME=your_username
 ```
 
-### Usage
+---
 
-#### Example 1: FRD to Test Cases
+## Usage
 
-```python
-from src.crew.qa_orchestrator import QAOrchestrator
+### FRD Test Case Generator (Standalone)
 
-orchestrator = QAOrchestrator()
+The easiest way to generate test cases from FRD documents:
 
-result = orchestrator.run_frd_to_test_pipeline(
-    frd_path="FRD - Agent Smith Offer Page UX.docx",
-    test_type="UAT",
-    project_key="DTXUAT"
-)
+```bash
+# From command line
+python standalone_frd_test_generator.py --frd-file "FRD - Agent Smith Offer Page UX.docx" --output test_cases.csv
 
-print(result)
+# Or with text input
+python standalone_frd_test_generator.py --frd-text "User Story: As a customer, I want to..." --output test_cases.csv
+
+# With custom environment and repo path
+python standalone_frd_test_generator.py --frd-file "FRD.docx" --environment-id "UAT-001" --repo-path "/tests/uat" --output test_cases.csv
 ```
 
-#### Example 2: Execute Tests and Analyze
+### FRD Test Case Generator (Python API)
 
 ```python
-from src.agents.test_execution_agent import TestExecutionAgent
+from standalone_frd_test_generator import StandaloneFRDTestGenerator
 
-agent = TestExecutionAgent()
+# Initialize generator
+generator = StandaloneFRDTestGenerator()
 
-result = agent.execute_and_analyze(
-    test_suite="smoke",
-    environment="UAT"
+# Load FRD content
+with open("FRD - Agent Smith Offer Page UX.docx", "r") as f:
+    frd_content = f.read()
+
+# Generate test cases
+csv_content = generator.generate_test_cases(
+    frd_content=frd_content,
+    environment_id="UAT-001",
+    repo_path="/tests/uat/offer_page",
 )
 
-print(result["analysis"])
+# Save to file
+with open("test_cases.csv", "w") as f:
+    f.write(csv_content)
 ```
 
-#### Example 3: Create Jira Test Issues
+### FRD Test Case Agent (CrewAI)
 
 ```python
-from src.agents.jira_agent import JiraAgent
+from src.agents import FRDTestCaseAgent
 
-agent = JiraAgent()
+# Initialize agent
+agent = FRDTestCaseAgent()
 
-result = agent.create_test_issues(
-    test_cases=test_cases,
-    test_plan_id="PLAN-123"
+# Generate test cases
+result = agent.generate_test_cases_from_frd(
+    frd_content=frd_content,
+    environment_id="UAT-001",
+    repo_path="/tests/uat/offer_page",
 )
+```
 
-print(result["issue_keys"])
+### Other Agents
+
+#### Example 1: Requirements Analysis
+
+```python
+from src.agents import RequirementsAnalysisAgent
+
+agent = RequirementsAnalysisAgent()
+result = agent.analyze_frd_document("FRD - Agent Smith Offer Page UX.docx")
+```
+
+#### Example 2: Test Case Generation
+
+```python
+from src.agents import TestGenerationAgent
+
+agent = TestGenerationAgent()
+result = agent.generate_test_cases(requirements, test_type="UAT")
+```
+
+#### Example 3: Jira Integration
+
+```python
+from src.utils import JiraClient
+
+jira = JiraClient()
+result = jira.create_test_issue(
+    summary="Verify user login",
+    description="Test case for login functionality",
+    labels=["smoke", "authentication"],
+)
+```
+
+---
+
+## FRD Test Case Generator Features
+
+The FRD Test Case Generator is a specialized agent that:
+
+- **Analyzes FRD documents** - Parses functional requirements, user stories, acceptance criteria
+- **Generates comprehensive test cases** - Covers Happy Path, Negative, Boundary, Edge Cases, Validations, Business Rules
+- **Strict CSV output format** - Follows exact RFC 4180 CSV syntax with specific field definitions
+- **Variation handling** - Intelligently groups variations under single test case IDs
+- **No duplicate test cases** - Achieves complete coverage without redundancy
+- **Ordered by requirement** - Happy Path → Negative → Boundary/Edge sequence
+
+### CSV Output Format
+
+```csv
+Test Case ID,Summary,Action,Data,Expected Result,CRQ (Region),Environment (JET ID),Test Repository Path
+TC_001,Verify user login with valid credentials,1. Enter valid username; 2. Enter valid password; 3. Click login,Req: REQ-001; Pre-req: User account exists,User is redirected to dashboard,GLOBAL,UAT-001,/tests/uat/login
+,Verify user login with invalid password,1. Enter valid username; 2. Enter invalid password; 3. Click login,Req: REQ-001; Pre-req: User account exists,Error message displayed,GLOBAL,UAT-001,/tests/uat/login
 ```
 
 ---
@@ -126,14 +193,21 @@ sriram-qa-ai-agent/
 ├── README.md
 ├── requirements.txt
 ├── .env.example
+├── standalone_frd_test_generator.py  # Standalone FRD test generator
 ├── config/
 │   ├── agent_config.yaml
 │   └── mcp_config.json
 ├── src/
 │   ├── agents/              # Individual AI agents
+│   │   ├── frd_test_case_agent.py  # FRD test case generator
+│   │   ├── requirements_agent.py
+│   │   ├── test_generation_agent.py
+│   │   └── ...
 │   ├── mcp_servers/          # MCP server implementations
 │   ├── utils/                # Shared utility functions
 │   └── crew/                 # CrewAI orchestration
+├── examples/                 # Example usage
+│   └── frd_test_case_generator.py
 ├── templates/               # Test case and requirement templates
 ├── tests/                    # Unit and integration tests
 └── docs/                     # Documentation
@@ -169,80 +243,14 @@ sriram-qa-ai-agent/
 └────────────────┘  └─────────────────┘  └─────────────────┘
 ```
 
-### MCP Servers
-
-- **Jira MCP Server** - Jira/Xray operations
-- **Salesforce MCP Server** - Salesforce/Jet operations
-- **Document Processing MCP Server** - FRD document parsing
-- **Web Automation MCP Server** - Playwright automation
-
----
-
-## Agents
-
-### 1. Requirements Analysis Agent
-- Parses FRD documents
-- Extracts testable requirements
-- Identifies acceptance criteria
-
-### 2. Test Case Generation Agent
-- Generates comprehensive test cases
-- Creates test steps (Action, Data, Expected Result)
-- Maps to existing test patterns
-
-### 3. Test Execution Agent
-- Runs Playwright/Cypress tests
-- Analyzes test failures
-- Suggests fixes
-
-### 4. Jira Integration Agent
-- Creates test issues in Jira
-- Links to Test Plans
-- Updates test status
-
-### 5. Salesforce Integration Agent
-- Fetches case details
-- Maps cases to test requirements
-- Updates case status
-
-### 6. Web Automation Agent
-- Performs web automation
-- Captures screenshots
-- Validates page content
-
----
-
-## Integration with Existing Tools
-
-### Unified Test Case Generator
-- Extend HTML UI to include AI-generated test cases
-- Add "Generate with AI" button
-- Integrate with existing Flask proxy server
-
-### Dell Web MCP Server
-- Reuse existing Playwright MCP server
-- Add additional tools for test execution
-- Integrate with Test Execution Agent
-
-### Xray Proxy Server
-- Extract Jira utilities into shared library
-- Use as template for Jira MCP Server
-- Maintain backward compatibility
-
-### Playwright Test Projects
-- Integrate Test Execution Agent
-- Add AI-powered failure analysis
-- Auto-generate test reports
-
 ---
 
 ## Documentation
 
-- [Agent Guide](docs/AGENT_GUIDE.md) - Detailed agent documentation
-- [MCP Guide](docs/MCP_GUIDE.md) - MCP server documentation
-- [API Reference](docs/API_REFERENCE.md) - API documentation
+- [Setup Guide](SETUP_GUIDE.md) - Detailed setup and usage instructions
 - [Discovery Report](../DISCOVERY_REPORT.md) - Environment analysis
 - [Design Document](../AI_AGENT_DESIGN.md) - System design
+- [Project Summary](../PROJECT_SUMMARY.md) - Project overview
 
 ---
 
@@ -259,19 +267,6 @@ pytest tests/test_agents.py
 
 # Run with coverage
 pytest --cov=src tests/
-```
-
-### Starting MCP Servers
-
-```bash
-# Start Jira MCP Server
-python src/mcp_servers/jira_mcp_server.py
-
-# Start Salesforce MCP Server
-python src/mcp_servers/salesforce_mcp_server.py
-
-# Start Document Processing MCP Server
-python src/mcp_servers/document_mcp_server.py
 ```
 
 ### Development Mode
@@ -304,5 +299,5 @@ For issues or questions, contact Sriram Sridhar.
 
 ---
 
-**Version:** 1.0
-**Last Updated:** December 4, 2026
+**Version:** 1.1
+**Last Updated:** December 7, 2026
